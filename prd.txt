@@ -1,0 +1,51 @@
+
+smtp-checker
+
+
+AI editor chat
+Overview
+We need to build a web-based tool with a configuration UI that enables secure email handling and file reputation checking. The tool will allow users to configure and send emails with full parameter control, support an email listener/sinkhole with TLS (SMTP only), and integrate with popular file reputation services (VirusTotal, Cisco Talos, MetaDefender, Kaspersky TIP). The entire system should be manageable via a central UI portal without requiring manual config file edits.
+
+Goals & Objectives
+Provide a UI-driven tool for email sending, listening (SMTP only), and security validation.
+Support TLS for secure communication (both sending and listening).
+Automatically perform file reputation lookups when files are uploaded/dropped.
+Ensure extensibility for future integrations (other reputation services, email providers).
+Key Features
+Email Sending
+Configurable parameters via UI: Sender (From address), Recipient(s) (To), CC / BCC, Recipient IP address, Headers (custom headers), Subject, Body (plain text and HTML support), Attachments (file uploads).
+Security: Enable/disable TLS, Configurable SMTP server settings (host, port, authentication, TLS/SSL toggle).
+Validation: Email format validation, Attachment size restrictions (configurable).
+Logs/Audit: Delivery success/failure log, Error messages exposed in UI.
+Email Listener & Sinkhole
+Listener Service: Configurable SMTP listener only (no IMAP/POP3), Ability to capture all incoming mail (sinkhole mode), Support for TLS/SSL.
+UI Configurations: Host, port, credentials, TLS toggle, Storage location for captured emails.
+UI Features: Inbox viewer in portal (list of received emails), Ability to download raw email (EML format), Search & filter (sender, subject, date range).
+File Reputation Checking
+Trigger: When a file is uploaded (either as an attachment or dropped manually in the portal).
+Supported Reputation Services: VirusTotal (hash lookup & file scan), Cisco Talos File Reputation (SHA-256 lookup), MetaDefender Community (multi-engine scanning), Kaspersky Threat Intelligence Portal (file scanning & metadata).
+Process Flow: User uploads/drops file, Tool calculates file hash (MD5/SHA-1/SHA-256), Queries reputation services via API or lookup, Displays consolidated results in UI.
+UI Features: Results table: Service name, verdict (clean/malicious/suspicious), details, timestamp, Export report as PDF/CSV, History of checked files.
+Non-Functional Requirements
+Security: TLS 1.2+ support, Credentials encrypted at rest (e.g., AES-256), Role-based access control for UI portal.
+Performance: Email send/receive latency < 3s (network dependent), File reputation check completed within 30s (depends on API response).
+Scalability: Support 100+ concurrent users, Handle 1,000+ emails/day.
+Reliability: 99.9% uptime target, Graceful failure if external reputation APIs are unreachable.
+Assumptions & Constraints
+Internet access is required for reputation services.
+External services (VirusTotal, Talos, etc.) may have rate limits—we may need API keys or caching.
+Attachments may be restricted (max size, type filtering).
+Sinkhole mode will store emails locally; retention period should be configurable.
+Only SMTP is supported for sending and receiving emails; IMAP/POP3 are not supported.
+Success Metrics
+95% of email send attempts succeed without errors.
+File reputation lookup response time under 30s for 90% of cases.
+At least 90% of users can configure/send/listen without developer intervention.
+Zero unencrypted credentials stored in the system.
+Open Questions
+Should the system support multiple SMTP/IMAP configurations (profiles)? Answer: only SMTP.
+Do we need reporting/alerting (e.g., notify when file is flagged malicious)? Answer: only reporting.
+Should the sinkhole be passive (log only) or also block/delay incoming emails? Answer: Yes, need block/delay/Bounce incoming emails.
+Do we need integration with SIEM (Splunk, ELK, etc.) for logs? Yes, able to integrate with Splunk and ELK.
+Do we need to store file reputation data in local DB? Answer: Yes.
+resetDocs

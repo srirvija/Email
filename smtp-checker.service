@@ -1,0 +1,34 @@
+[Unit]
+Description=SMTP Checker Backend Service
+Documentation=https://github.com/yourusername/smtp-checker
+After=network.target postgresql.service mysql.service
+
+[Service]
+Type=simple
+User=smtpchecker
+Group=smtpchecker
+WorkingDirectory=/opt/smtp-checker/backend
+Environment="PATH=/opt/smtp-checker/backend/venv/bin"
+Environment="FLASK_ENV=production"
+Environment="PYTHONPATH=/opt/smtp-checker/backend"
+
+# Use gunicorn with multiple workers
+ExecStart=/opt/smtp-checker/backend/venv/bin/gunicorn \
+    --workers 4 \
+    --bind 0.0.0.0:5000 \
+    --access-logfile /var/log/smtp-checker/access.log \
+    --error-logfile /var/log/smtp-checker/error.log \
+    app:app
+
+# Security hardening
+PrivateTmp=true
+ProtectSystem=full
+NoNewPrivileges=true
+
+# Restart policy
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+Alias=smtp-checker.service
