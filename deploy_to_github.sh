@@ -10,7 +10,7 @@ NC='\033[0m' # No Color
 
 # Project Configuration
 PROJECT_NAME="SMTP Checker"
-GITHUB_REPO="https://github.com/srirvija/Email.git"
+GITHUB_REPO="git@github.com:srirvija/Email.git"
 LOCAL_DIR="/Users/srirvija/Shared/smtp"
 
 # Logging function
@@ -24,34 +24,17 @@ error() {
     exit 1
 }
 
-# Validate prerequisites
-validate_prerequisites() {
-    log "Validating system prerequisites..."
+# Validate SSH key
+validate_ssh_key() {
+    log "Validating SSH key for GitHub..."
     
-    # Check git installation
-    if ! command -v git &> /dev/null; then
-        error "Git is not installed. Please install git."
+    # Check if SSH key exists
+    if [ ! -f ~/.ssh/id_ed25519 ] && [ ! -f ~/.ssh/id_rsa ]; then
+        error "No SSH key found. Generate one using: ssh-keygen -t ed25519"
     fi
     
-    # Check GitHub CLI
-    if ! command -v gh &> /dev/null; then
-        log "GitHub CLI not found. Installing..."
-        brew install gh
-    fi
-}
-
-# Authenticate with GitHub
-authenticate_github() {
-    log "Authenticating with GitHub..."
-    
-    # Check if already authenticated
-    if gh auth status &> /dev/null; then
-        log "Already authenticated with GitHub"
-        return
-    fi
-    
-    # Initiate GitHub authentication
-    gh auth login --web
+    # Test SSH connection
+    ssh -T git@github.com || error "SSH connection to GitHub failed"
 }
 
 # Prepare repository
@@ -69,7 +52,7 @@ prepare_repository() {
     git config user.name "Srirvija"
     git config user.email "srirvija@gmail.com"
     
-    # Add remote repository
+    # Remove existing remote and add SSH remote
     git remote remove origin 2>/dev/null
     git remote add origin "$GITHUB_REPO"
 }
@@ -92,13 +75,8 @@ stage_changes() {
 commit_changes() {
     log "Committing changes..."
     
-    # Prompt for commit message
-    read -p "Enter commit message: " commit_message
-    
-    # Use default message if none provided
-    if [[ -z "$commit_message" ]]; then
-        commit_message="Automated deployment: $(date '+%Y-%m-%d %H:%M:%S')"
-    fi
+    # Automatic commit message with timestamp
+    commit_message="Automated deployment: $(date '+%Y-%m-%d %H:%M:%S')"
     
     git commit -m "$commit_message"
 }
@@ -110,7 +88,7 @@ push_to_github() {
     # Ensure main branch exists
     git branch -M main
     
-    # Push changes
+    # Push changes using SSH
     git push -u origin main
 }
 
@@ -119,8 +97,7 @@ main() {
     clear
     echo -e "${GREEN}🚀 GitHub Deployment for $PROJECT_NAME 🚀${NC}"
     
-    validate_prerequisites
-    authenticate_github
+    validate_ssh_key
     prepare_repository
     stage_changes
     commit_changes
